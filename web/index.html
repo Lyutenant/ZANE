@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <base href="./">
+  <title>Zane</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Zane</h1>
+    <input id="search" type="search" placeholder="Search tracks…"
+           autocomplete="off" autocorrect="off" spellcheck="false">
+  </header>
+
+  <main id="track-list" role="list"></main>
+
+  <footer id="now-playing">
+    <div id="current-track">No track selected</div>
+    <audio id="player" controls></audio>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

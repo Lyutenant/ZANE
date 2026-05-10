@@ -1,0 +1,16 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Runtime data
+data/playlists.json
+data/playlists.json.tmp
+
+# Music directories (managed on server; test_music is local only)
+music/
+test_music/
+
+# macOS
+.DS_Store
