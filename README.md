@@ -51,10 +51,16 @@ All URLs in responses are relative (no leading slash) so the app works under any
 
 ## Production
 
-Zane binds to `127.0.0.1` only. Expose it via Nginx reverse-proxy gated by Tailscale. Point `ZANE_MUSIC_DIR` at your music library and run under systemd.
+Zane runs as a systemd service — it starts automatically on boot and restarts itself if it crashes. You never need to SSH in and run Python manually.
 
+**1. Copy and edit the config file:**
+```bash
+cp zane.env.example zane.env
+nano zane.env   # set ZANE_MUSIC_DIR, ZANE_HOST, ZANE_PORT
+```
+
+**2. Create the systemd unit** at `/etc/systemd/system/zane.service`:
 ```ini
-# /etc/systemd/system/zane.service (example)
 [Unit]
 Description=Zane audio player
 After=network.target
@@ -62,7 +68,7 @@ After=network.target
 [Service]
 User=briant
 WorkingDirectory=/opt/zane
-Environment=ZANE_MUSIC_DIR=/home/briant/Music
+EnvironmentFile=/opt/zane/zane.env
 ExecStart=/opt/zane/.venv/bin/python /opt/zane/app.py
 Restart=on-failure
 
@@ -70,4 +76,20 @@ Restart=on-failure
 WantedBy=multi-user.target
 ```
 
-See `CLAUDE.md` for full architecture notes and conventions.
+**3. Enable and start:**
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable zane   # start on every boot
+sudo systemctl start zane
+sudo systemctl status zane   # check it's running
+```
+
+**Useful commands:**
+```bash
+sudo systemctl restart zane        # after config changes
+sudo journalctl -u zane -f         # live logs
+```
+
+Nginx is optional — if you set `ZANE_HOST=0.0.0.0`, Zane is reachable directly at `http://<tailscale-ip>:5001` from your iPhone with no proxy needed. Tailscale handles the encrypted tunnel.
+
+See `zane.env.example` for all configuration options.

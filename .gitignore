@@ -8,9 +8,15 @@ __pycache__/
 data/playlists.json
 data/playlists.json.tmp
 
+# Local config (copy of zane.env.example with real values)
+zane.env
+
 # Music directories (managed on server; test_music is local only)
 music/
 test_music/
 
 # macOS
 .DS_Store
+
+# Claude
+CLAUDE.md

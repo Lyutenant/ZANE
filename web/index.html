@@ -5,30 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <base href="./">
   <title>Zane</title>
+  <link rel="icon" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <header id="topbar">
-    <div class="logo">Z</div>
-    <input id="search" type="search" placeholder="Search" autocomplete="off"
-           autocorrect="off" autocapitalize="off" spellcheck="false">
-    <button id="btn-rescan" title="Rescan library">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-           stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="23,4 23,10 17,10"/>
-        <polyline points="1,20 1,14 7,14"/>
-        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
-      </svg>
-    </button>
-  </header>
+  <!-- Header is rendered by JS -->
+  <header id="topbar"></header>
 
-  <main id="track-list" role="list"></main>
+  <!-- Main content area (library / playlists / playlist detail) -->
+  <main id="content"></main>
 
+  <!-- Full-screen overlay for sheets -->
+  <div id="overlay"></div>
+  <!-- Bottom sheet for context actions -->
+  <div id="sheet"></div>
+
+  <!-- ── Player bar ─────────────────────────────── -->
   <footer id="player-bar">
     <div id="now-meta">
       <div id="now-title">No track selected</div>
-      <div id="now-folder"></div>
+      <div id="now-sub"></div>
     </div>
 
     <div id="seek-row">
@@ -45,21 +43,17 @@
       <button class="ctrl secondary" id="btn-shuffle" title="Shuffle">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
              stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="16,3 21,3 21,8"/>
-          <line x1="4" y1="20" x2="21" y2="3"/>
-          <polyline points="21,16 21,21 16,21"/>
-          <line x1="15" y1="15" x2="21" y2="21"/>
+          <polyline points="16,3 21,3 21,8"/><line x1="4" y1="20" x2="21" y2="3"/>
+          <polyline points="21,16 21,21 16,21"/><line x1="15" y1="15" x2="21" y2="21"/>
         </svg>
       </button>
-
-      <button class="ctrl" id="btn-prev" title="Previous (Shift+←)">
+      <button class="ctrl" id="btn-prev" title="Previous">
         <svg viewBox="0 0 24 24" fill="currentColor">
           <polygon points="19,20 9,12 19,4"/>
           <rect x="5" y="4" width="2.5" height="16" rx="1.2"/>
         </svg>
       </button>
-
-      <button class="ctrl primary" id="btn-play" title="Play / Pause (Space)">
+      <button class="ctrl primary" id="btn-play" title="Play / Pause">
         <svg id="icon-play" viewBox="0 0 24 24" fill="currentColor">
           <path d="M6 3l15 9-15 9V3z"/>
         </svg>
@@ -68,14 +62,12 @@
           <rect x="15" y="3" width="4" height="18" rx="1.5"/>
         </svg>
       </button>
-
-      <button class="ctrl" id="btn-next" title="Next (Shift+→)">
+      <button class="ctrl" id="btn-next" title="Next">
         <svg viewBox="0 0 24 24" fill="currentColor">
           <polygon points="5,4 15,12 5,20"/>
           <rect x="16.5" y="4" width="2.5" height="16" rx="1.2"/>
         </svg>
       </button>
-
       <button class="ctrl secondary" id="btn-repeat" data-mode="off" title="Repeat">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
              stroke-linecap="round" stroke-linejoin="round">
