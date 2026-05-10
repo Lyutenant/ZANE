@@ -66,7 +66,7 @@ Description=Zane audio player
 After=network.target
 
 [Service]
-User=briant
+User=zane
 WorkingDirectory=/opt/zane
 EnvironmentFile=/opt/zane/zane.env
 ExecStart=/opt/zane/.venv/bin/python /opt/zane/app.py
