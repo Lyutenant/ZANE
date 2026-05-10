@@ -25,6 +25,27 @@ const IC = {
 
 const SORT_LABEL = { az: 'A → Z', za: 'Z → A', folder: 'By Folder', custom: 'Custom Order' };
 
+const ALBUM_ART = [
+  'assets/albums/album-real-folk-blues.png',
+  'assets/albums/album-tank.png',
+  'assets/albums/album-rain.png',
+  'assets/albums/album-night-drive.png',
+  'assets/albums/album-mo-better-blues.png',
+  'assets/albums/album-the-egg-and-i.png',
+  'assets/albums/album-blue.png',
+  'assets/albums/album-space-dandy.png',
+];
+
+function djb2(s) {
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
+
+function artForKey(key) { return ALBUM_ART[djb2(key) % ALBUM_ART.length]; }
+function artForTrack(track) { return artForKey(folderOf(track.path) || track.title); }
+function artForPlaylist(name) { return artForKey(name); }
+
 /* ═══════════════════════════════════════════════════════════
    DOM refs (static elements in HTML)
 ═══════════════════════════════════════════════════════════ */
@@ -47,6 +68,8 @@ const timeCur   = document.getElementById('time-cur');
 const timeDur   = document.getElementById('time-dur');
 const nowTitle  = document.getElementById('now-title');
 const nowSub    = document.getElementById('now-sub');
+const nowArt    = document.getElementById('now-art');
+const nowArtImg = document.getElementById('now-art-img');
 
 /* ═══════════════════════════════════════════════════════════
    Application state
@@ -175,6 +198,8 @@ function playTrack(track) {
   audio.play().catch(() => {});
   nowTitle.textContent = stem(track.title);
   nowSub.textContent   = folderOf(track.path) || 'Library';
+  nowArtImg.src = artForTrack(track);
+  nowArt.classList.add('visible');
   markActive(track.path);
 }
 
@@ -256,7 +281,10 @@ function renderHeader() {
       <div class="topbar-row1">
         <div class="brand">
           <img src="icon.png" class="brand-icon" alt="Zane">
-          <span class="brand-name">ZANE</span>
+          <div class="brand-text">
+            <span class="brand-name">ZANE</span>
+            <span class="brand-jp">音楽</span>
+          </div>
         </div>
         <div class="tabs">
           <button class="tab ${isLib ? 'active' : ''}" data-v="library">Library</button>
@@ -347,7 +375,7 @@ function renderContent() {
     content.innerHTML = names.map(name => {
       const count = (S.playlists[name] || []).length;
       return `<div class="pl-item" tabindex="0" data-name="${esc(name)}">
-        <div class="pl-thumb">${IC.music}</div>
+        <div class="pl-thumb"><img src="${esc(artForPlaylist(name))}" alt=""></div>
         <div class="pl-info">
           <div class="pl-name">${esc(name)}</div>
           <div class="pl-count">${count} track${count !== 1 ? 's' : ''}</div>
@@ -789,6 +817,50 @@ document.addEventListener('keydown', e => {
     case 'm': case 'M': audio.muted = !audio.muted; break;
     case 'Escape': if (sheetClose) sheetClose(); break;
   }
+});
+
+/* ═══════════════════════════════════════════════════════════
+   Background parallax
+═══════════════════════════════════════════════════════════ */
+const bgArt = document.getElementById('bg-art');
+
+// px/py = pointer contribution  sx/sy = scroll contribution
+// cx/cy = current rendered position (lerped toward target)
+const bg = { px: 0, py: 0, sx: 0, sy: 0, cx: 0, cy: 0, raf: null };
+
+function tickBg() {
+  const tx = bg.px + bg.sx;
+  const ty = bg.py + bg.sy;
+  bg.cx += (tx - bg.cx) * 0.065;
+  bg.cy += (ty - bg.cy) * 0.065;
+  bgArt.style.backgroundPosition =
+    `calc(50% + ${bg.cx.toFixed(2)}px) calc(50% + ${bg.cy.toFixed(2)}px)`;
+  if (Math.abs(tx - bg.cx) > 0.08 || Math.abs(ty - bg.cy) > 0.08) {
+    bg.raf = requestAnimationFrame(tickBg);
+  } else {
+    bg.cx = tx; bg.cy = ty;
+    bgArt.style.backgroundPosition = `calc(50% + ${tx}px) calc(50% + ${ty}px)`;
+    bg.raf = null;
+  }
+}
+
+function kickBg() {
+  if (!bg.raf) bg.raf = requestAnimationFrame(tickBg);
+}
+
+// Pointer parallax — desktop mouse only
+document.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse') return;
+  bg.px = (e.clientX / window.innerWidth  - 0.5) * -32;
+  bg.py = (e.clientY / window.innerHeight - 0.5) * -20;
+  kickBg();
+});
+
+// Scroll parallax — fires on mobile touch-scroll too
+content.addEventListener('scroll', () => {
+  const max = content.scrollHeight - content.clientHeight;
+  bg.sy = max > 0 ? (content.scrollTop / max) * -35 : 0;
+  kickBg();
 });
 
 /* ═══════════════════════════════════════════════════════════

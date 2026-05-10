@@ -7,9 +7,15 @@
   <title>Zane</title>
   <link rel="icon" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&family=Noto+Sans+JP:wght@400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+  <!-- Atmospheric background art (behind the track list) -->
+  <div id="bg-art"></div>
 
   <!-- Header is rendered by JS -->
   <header id="topbar"></header>
@@ -24,9 +30,14 @@
 
   <!-- ── Player bar ─────────────────────────────── -->
   <footer id="player-bar">
-    <div id="now-meta">
-      <div id="now-title">No track selected</div>
-      <div id="now-sub"></div>
+    <div id="now-row">
+      <div id="now-art">
+        <img id="now-art-img" src="" alt="">
+      </div>
+      <div id="now-meta">
+        <div id="now-title">No track selected</div>
+        <div id="now-sub"></div>
+      </div>
     </div>
 
     <div id="seek-row">
